@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= titulo %></title>
+    <link rel="stylesheet" href="/css/styleIndex.css">
+    <link rel="stylesheet" href="/css/styleApp.css">
+    <link rel="stylesheet" href="/css/cartera.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="app-body">
+
+    <%- include('../partials/navbar') -%>
+
+    <main class="app-main">
+        <div class="container">
+
+            <a href="/cartera" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Volver a cartera
+            </a>
+
+            <% if (mensajeExito) { %>
+            <div class="alert-success"><i class="fa-solid fa-circle-check"></i> <%= mensajeExito %></div>
+            <% } %>
+            <% if (mensajeError) { %>
+            <div class="alert-error"><i class="fa-solid fa-triangle-exclamation"></i> <%= mensajeError %></div>
+            <% } %>
+
+            <% const iniciales = resumen.cliente.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase(); %>
+
+            <!-- Header cliente -->
+            <div class="cliente-header">
+                <div class="cliente-avatar"><%= iniciales %></div>
+                <div class="cliente-info">
+                    <h1><%= resumen.cliente %></h1>
+                    <p>
+                        <% if (resumen.zona) { %>
+                            <span class="badge badge-<%= resumen.zona.toLowerCase() %>"><%= resumen.zona %></span>
+                            &nbsp;·&nbsp;
+                        <% } %>
+                        <% if (resumen.telefono) { %>
+                            <i class="fa-solid fa-phone"></i> <%= resumen.telefono %> &nbsp;·&nbsp;
+                        <% } %>
+                        <strong><%= resumen.totalPedidos %></strong> pedido(s) registrados
+                    </p>
+                    <% if (resumen.notas) { %><p><em><%= resumen.notas %></em></p><% } %>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="kpis-fila">
+                <div class="kpi-mini">
+                    <div class="val">$<%= resumen.totalFacturado.toFixed(2) %></div>
+                    <div class="lbl">Total facturado</div>
+                </div>
+                <div class="kpi-mini ok">
+                    <div class="val">$<%= resumen.totalPagado.toFixed(2) %></div>
+                    <div class="lbl">Total cobrado</div>
+                </div>
+                <div class="kpi-mini <%= resumen.saldoPendiente > 0 ? 'warn' : 'ok' %>">
+                    <div class="val">$<%= resumen.saldoPendiente.toFixed(2) %></div>
+                    <div class="lbl">Saldo pendiente</div>
+                </div>
+                <div class="kpi-mini">
+                    <div class="val"><%= resumen.pctPagado %>%</div>
+                    <div class="lbl">% cobrado</div>
+                </div>
+            </div>
+
+            <!-- Pedidos -->
+            <div class="det-section">
+                <h2><i class="fa-solid fa-receipt" style="color:#3498db"></i> Historial de pedidos (<%= resumen.totalPedidos %>)</h2>
+
+                <% if (resumen.ventas.length === 0) { %>
+                <p style="color:#95a5a6;text-align:center;padding:20px 0;">Sin pedidos registrados.</p>
+                <% } else { %>
+                <table class="pedidos-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Producto</th>
+                            <th>Total</th>
+                            <th>Pagado</th>
+                            <th>Saldo</th>
+                            <th>Estado</th>
+                            <th>Entrega</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <% resumen.ventas.forEach(function(v) { %>
+                        <tr>
+                            <td style="white-space:nowrap;">
+                                <%= new Date(v.fecha).toLocaleDateString('es-EC', { day:'2-digit', month:'short', year:'numeric' }) %>
+                            </td>
+                            <td>
+                                <strong><%= v.producto %></strong>
+                                <% if (v.items && v.items.length > 0) { %>
+                                <div>
+                                    <button class="items-toggle" onclick="toggleItems('<%= v._id %>')">
+                                        ver <%= v.items.length %> ítem(s)
+                                    </button>
+                                    <div class="items-panel" id="items-<%= v._id %>">
+                                    <% v.items.forEach(function(it) { %>
+                                        <div class="item-row">
+                                            <span><%= it.nombre %> × <%= it.cantidad %></span>
+                                            <span>$<%= (it.subtotal || it.precio * it.cantidad || 0).toFixed(2) %></span>
+                                        </div>
+                                    <% }) %>
+                                    </div>
+                                </div>
+                                <% } %>
+                                <% if (v.cobros && v.cobros.length > 0) { %>
+                                <div class="cobros-inline">
+                                <% v.cobros.forEach(function(c) { %>
+                                    <span class="cobro-chip">$<%= c.monto.toFixed(2) %> · <%= c.metodo %></span>
+                                <% }) %>
+                                </div>
+                                <% } %>
+                            </td>
+                            <td class="money">$<%= v.total.toFixed(2) %></td>
+                            <td style="color:#27ae60;font-weight:600;">$<%= v.pagado.toFixed(2) %></td>
+                            <td class="<%= v.saldo > 0 ? 'saldo-deuda' : 'saldo-ok' %>">$<%= v.saldo.toFixed(2) %></td>
+                            <td>
+                                <span class="badge-<%= v.estadoPago %>">
+                                    <% if (v.estadoPago === 'pagado') { %>✓ Pagado
+                                    <% } else if (v.estadoPago === 'parcial') { %>⏳ Parcial
+                                    <% } else { %>✗ Pendiente<% } %>
+                                </span>
+                            </td>
+                            <td><%= v.estadoEntrega || 'Inmediata' %></td>
+                            <td style="white-space:nowrap;">
+                                <a href="/ventas/detalle/<%= v._id %>" class="btn-edit" title="Ver detalle">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <a href="/ventas/editar/<%= v._id %>" class="btn-edit" title="Editar">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    <% }) %>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" style="padding:10px 12px;color:#7f8c8d;font-weight:bold;">TOTAL</td>
+                            <td style="padding:10px 12px;font-weight:700;">$<%= resumen.totalFacturado.toFixed(2) %></td>
+                            <td style="padding:10px 12px;font-weight:700;color:#27ae60;">$<%= resumen.totalPagado.toFixed(2) %></td>
+                            <td class="<%= resumen.saldoPendiente > 0 ? 'saldo-deuda' : 'saldo-ok' %>" style="padding:10px 12px;">
+                                $<%= resumen.saldoPendiente.toFixed(2) %>
+                            </td>
+                            <td colspan="3"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <% } %>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+    function toggleItems(id) { document.getElementById('items-' + id).classList.toggle('open'); }
+    </script>
+
+</body>
+</html>

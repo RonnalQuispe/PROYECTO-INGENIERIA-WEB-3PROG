@@ -1,0 +1,43 @@
+:root {
+  --color-primary: #1f4e79;
+  --color-primary-light: #2e6da4;
+  --color-bg: #f4f6f9;
+  --color-card: #ffffff;
+  --color-border: #e2e6ec;
+  --color-text: #1c2530;
+  --color-muted: #667085;
+  --color-danger: #c0392b;
+  --color-success: #1e8e5a;
+  --radius: 10px;
+  font-family: "Segoe UI", Roboto, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, select {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  width: 100%;
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  display: block;
+  margin-bottom: 0.3rem;
+}
